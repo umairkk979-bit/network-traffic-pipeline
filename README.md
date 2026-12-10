@@ -58,3 +58,4 @@ Test without Hadoop: set the `hdfs_*` paths in config.yaml to `file:///...` and 
 
 ## SQL analysis
 See `sql/analysis_queries.sql` (normal vs attack, attack categories, protocols, daily trends, top ports).
+# network-traffic-pipeline
