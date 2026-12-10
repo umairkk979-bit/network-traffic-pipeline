@@ -1,0 +1,16 @@
+paths:
+  local_raw: data/raw
+  local_processed: data/processed
+  hdfs_raw: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/raw
+  hdfs_clean: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/processed/cleaned_parquet
+  hdfs_agg: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/processed/spark_aggregates
+aws:
+  region: us-east-1
+  s3_bucket: your-bucket-name
+  s3_prefix: network-traffic
+rds:
+  host: your-db.xxxxxx.us-east-1.rds.amazonaws.com
+  port: 3306
+  user: admin
+  password: ''
+  database: network_traffic

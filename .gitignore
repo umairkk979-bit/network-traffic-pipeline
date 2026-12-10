@@ -1,0 +1,42 @@
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+
+# Raw datasets
+data/raw/*
+!data/raw/.gitkeep
+
+# Generated data
+data/processed/
+data/clean/
+*.parquet
+*.csv
+
+# Spark temporary files
+spark-warehouse/
+metastore_db/
+derby.log/
+
+# Logs and editor settings
+*.log
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+*.backup
