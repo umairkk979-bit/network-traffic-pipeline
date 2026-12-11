@@ -5,8 +5,9 @@ paths:
   hdfs_clean: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/processed/cleaned_parquet
   hdfs_agg: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/processed/spark_aggregates
 aws:
-  region: us-east-1
-  s3_bucket: your-bucket-name
+  aws:
+  region: ap-southeast-2
+  s3_bucket: network-traffic-pipeline-umair-2026
   s3_prefix: network-traffic
 rds:
   host: your-db.xxxxxx.us-east-1.rds.amazonaws.com

@@ -1,38 +1,61 @@
-"""Step 4: Copy processed (clean) data from HDFS to AWS S3."""
-import shutil
-import subprocess
+
+"""Upload locally processed network traffic data to AWS S3."""
+
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import boto3
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.config import load_config, ROOT
 
 
-def upload_dir(s3, bucket, local_dir: Path, prefix: str):
+def upload_dir(s3, bucket, local_dir, prefix):
     count = 0
-    for p in local_dir.rglob("*"):
-        if p.is_file() and not p.name.startswith(".") and not p.name.endswith(".crc"):
-            key = f"{prefix}/{p.relative_to(local_dir).as_posix()}"
-            s3.upload_file(str(p), bucket, key)
+
+    for path in local_dir.rglob("*"):
+        if (
+            path.is_file()
+            and not path.name.startswith(".")
+            and not path.name.endswith(".crc")
+        ):
+            key = f"{prefix}/{path.relative_to(local_dir).as_posix()}"
+            s3.upload_file(str(path), bucket, key)
             count += 1
-            print("uploaded", key)
+            print("Uploaded:", key)
+
     return count
 
 
 def main():
     cfg = load_config()
     aws = cfg["aws"]
-    local_clean = ROOT / cfg["paths"]["local_processed"] / "cleaned"
-    if local_clean.exists():
-        shutil.rmtree(local_clean)
-    subprocess.run(["hdfs", "dfs", "-get", cfg["paths"]["hdfs_clean"], str(local_clean)], check=True)
 
-    s3 = boto3.client("s3", region_name=aws["region"])  # uses `aws configure` credentials
-    n1 = upload_dir(s3, aws["s3_bucket"], local_clean, f"{aws['s3_prefix']}/cleaned")
-    agg_dir = ROOT / cfg["paths"]["local_processed"] / "aggregates"
-    n2 = upload_dir(s3, aws["s3_bucket"], agg_dir, f"{aws['s3_prefix']}/aggregates")
-    print(f"Done. {n1} cleaned files + {n2} aggregate files uploaded to s3://{aws['s3_bucket']}")
+    s3 = boto3.client("s3", region_name=aws["region"])
+    bucket = aws["s3_bucket"]
+    prefix = aws["s3_prefix"].strip("/")
+
+    processed = ROOT / cfg["paths"]["local_processed"]
+
+    cleaned_dir = processed / "cleaned_parquet"
+    aggregates_dir = processed / "aggregates"
+
+    if not cleaned_dir.exists():
+        raise FileNotFoundError(f"Missing folder: {cleaned_dir}")
+
+    if not aggregates_dir.exists():
+        raise FileNotFoundError(f"Missing folder: {aggregates_dir}")
+
+    n1 = upload_dir(
+        s3, bucket, cleaned_dir, f"{prefix}/cleaned"
+    )
+
+    n2 = upload_dir(
+        s3, bucket, aggregates_dir, f"{prefix}/aggregates"
+    )
+
+    print(f"\nUpload complete: {n1} cleaned files and {n2} aggregate files.")
+    print(f"S3 location: s3://{bucket}/{prefix}/")
 
 
 if __name__ == "__main__":
