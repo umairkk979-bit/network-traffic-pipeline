@@ -10,6 +10,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.config import load_config, ROOT
 
 
+def clear_s3_prefix(s3, bucket, prefix):
+    """Delete existing objects under a specific S3 prefix."""
+    paginator = s3.get_paginator("list_objects_v2")
+
+    for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+        objects = [
+            {"Key": obj["Key"]}
+            for obj in page.get("Contents", [])
+        ]
+
+        if objects:
+            s3.delete_objects(
+                Bucket=bucket,
+                Delete={"Objects": objects}
+            )
+
+    print(f"Cleared old S3 files: {prefix}")
+
+
 def upload_dir(s3, bucket, local_dir, prefix):
     count = 0
 
@@ -45,6 +64,9 @@ def main():
 
     if not aggregates_dir.exists():
         raise FileNotFoundError(f"Missing folder: {aggregates_dir}")
+
+    # Replace previous cleaned Parquet output.
+    clear_s3_prefix(s3, bucket, f"{prefix}/cleaned/")
 
     n1 = upload_dir(
         s3, bucket, cleaned_dir, f"{prefix}/cleaned"

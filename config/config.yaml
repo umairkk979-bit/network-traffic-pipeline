@@ -1,14 +1,15 @@
 paths:
   local_raw: data/raw
   local_processed: data/processed
-  hdfs_raw: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/raw
-  hdfs_clean: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/processed/cleaned_parquet
-  hdfs_agg: file:///mnt/c/Users/HP/Downloads/network-traffic-pipeline/network-traffic-pipeline/data/processed/spark_aggregates
+  hdfs_raw: hdfs://localhost:9000/network-traffic/raw
+  hdfs_clean: hdfs://localhost:9000/network-traffic/processed/cleaned_parquet
+  hdfs_agg: hdfs://localhost:9000/network-traffic/processed/spark_aggregates
+
 aws:
-  aws:
   region: ap-southeast-2
   s3_bucket: network-traffic-pipeline-umair-2026
   s3_prefix: network-traffic
+
 rds:
   host: your-db.xxxxxx.us-east-1.rds.amazonaws.com
   port: 3306
